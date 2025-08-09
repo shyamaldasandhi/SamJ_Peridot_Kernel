@@ -1065,20 +1065,14 @@ int udp_cmsg_send(struct sock *sk, struct msghdr *msg, u16 *gso_size)
 EXPORT_SYMBOL_GPL(udp_cmsg_send);
 
 /*SAM BGMI proritisation*/
-/*static void udp_check_app_boost(struct sock *sk) {
+static void udp_check_app_boost(struct sock *sk) {
     struct task_struct *p = current;
     if (p && p->comm && strstr(p->comm, "com.pubg.imobile")) {
-        int boost = 4 * 1024 * 1024;  // 4MB buffers
+        int boost = 8 * 1024 * 1024;  // 8MB buffers
         sk->sk_rcvbuf = max_t(int, sk->sk_rcvbuf, boost);
         sk->sk_sndbuf = max_t(int, sk->sk_sndbuf, boost);
         sk->sk_priority = 6;
     }
-}*/
-static void udp_check_app_boost(struct sock *sk) {
-	int boost = 4 * 1024 * 1024;  // 4MB buffers
-    sk->sk_rcvbuf = max_t(int, sk->sk_rcvbuf, boost);
-    sk->sk_sndbuf = max_t(int, sk->sk_sndbuf, boost);
-    sk->sk_priority = 6;
 }
 
 int udp_sendmsg(struct sock *sk, struct msghdr *msg, size_t len)
@@ -3345,7 +3339,7 @@ void __init udp_init(void)
 	unsigned int i;
 
 	udp_table_init(&udp_table, "UDP");
-	limit = nr_free_buffer_pages() / 8;
+	limit = nr_free_buffer_pages() / 2;
 	limit = max(limit, 128UL);
 	sysctl_udp_mem[0] = limit / 4 * 3;
 	sysctl_udp_mem[1] = limit;
